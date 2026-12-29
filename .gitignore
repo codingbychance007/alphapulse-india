@@ -1,0 +1,30 @@
+# Secrets & Local Sessions (NEVER commit!)
+.env
+.env.local
+.env.*.local
+backend/.cache/
+**/kite_session.json
+**/*.pem
+**/*.key
+
+# Python
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+node_modules/
+npm-debug.log*
+*.tsbuildinfo
+
+# macOS / Editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
