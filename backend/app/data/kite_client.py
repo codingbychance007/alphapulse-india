@@ -47,9 +47,8 @@ class KiteService:
                 data = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
                 self.api_key = data.get("api_key") or self.api_key
                 self.api_secret = data.get("api_secret") or self.api_secret
-                # Kite access tokens reset daily ~06:00 AM IST
-                saved_day = data.get("saved_date")
-                if data.get("access_token") and saved_day == _kite_trading_day_ist():
+                # Load saved token and validate live via kc.profile() in _init_client()
+                if data.get("access_token") and not self.access_token:
                     self.access_token = data.get("access_token", "")
                     self.user_name = data.get("user_name")
                     self.user_id = data.get("user_id")
@@ -246,7 +245,12 @@ class KiteService:
         try:
             return list(self._kite.holdings() or [])
         except Exception as exc:
-            logger.warning("Failed to fetch Kite equity holdings: %s", exc)
+            if "TokenException" in type(exc).__name__ or "token" in str(exc).lower() or "api_key" in str(exc).lower():
+                logger.info("Kite session token expired during holdings fetch: %s", exc)
+                self.access_token = ""
+                self._persist_session()
+            else:
+                logger.warning("Failed to fetch Kite equity holdings: %s", exc)
             return None
 
     def get_coin_mf_holdings(self) -> Optional[List[Dict[str, Any]]]:
@@ -255,7 +259,12 @@ class KiteService:
         try:
             return list(self._kite.mf_holdings() or [])
         except Exception as exc:
-            logger.warning("Failed to fetch Zerodha Coin MF holdings: %s", exc)
+            if "TokenException" in type(exc).__name__ or "token" in str(exc).lower():
+                logger.info("Kite session token expired during Coin MF fetch: %s", exc)
+                self.access_token = ""
+                self._persist_session()
+            else:
+                logger.warning("Failed to fetch Zerodha Coin MF holdings: %s", exc)
             return None
 
 

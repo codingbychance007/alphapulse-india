@@ -97,6 +97,7 @@ export default function App() {
       try {
         const res = await api.getPortfolio(horizonMonths, forceRefresh);
         setPortfolioData(res);
+        loadMeta();
       } catch (e: unknown) {
         setPortfolioError(e instanceof Error ? e.message : 'Portfolio analysis failed');
       } finally {
@@ -202,6 +203,7 @@ export default function App() {
         {activeTab === 'portfolio' && (
           <PortfolioScreen
             data={portfolioData}
+            kiteStatus={kiteStatus}
             loading={portfolioLoading}
             error={portfolioError}
             onSelectStock={handleSelectStock}

@@ -22,7 +22,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { PortfolioAnalysisResponse, PortfolioHoldingRecommendation } from '../types';
+import type { KiteStatusResponse, PortfolioAnalysisResponse, PortfolioHoldingRecommendation } from '../types';
 import {
   ActionBadge,
   ConfidenceBadge,
@@ -33,6 +33,7 @@ import {
 
 interface PortfolioScreenProps {
   data: PortfolioAnalysisResponse | null;
+  kiteStatus?: KiteStatusResponse;
   loading: boolean;
   error: string | null;
   onSelectStock: (symbol: string) => void;
@@ -44,6 +45,7 @@ const PIE_COLORS = ['#10b981', '#38bdf8', '#a855f7', '#f59e0b', '#fb7185', '#647
 
 export function PortfolioScreen({
   data,
+  kiteStatus,
   loading,
   error,
   onSelectStock,
@@ -141,6 +143,45 @@ export function PortfolioScreen({
           </button>
         </div>
       </div>
+
+      {/* Prominent Warning Banner When Showing Sample Demo Data (e.g. Daily Kite Token Expired) */}
+      {summary.data_mode === 'DEMO_PORTFOLIO' && (
+        <div className="bg-amber-500/15 border border-amber-400/50 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <div className="text-sm font-bold text-amber-200">
+                {kiteStatus?.configured
+                  ? 'Zerodha Kite Daily Session Expired — Showing Sample Demo Portfolio (NOT Your Real Holdings)'
+                  : 'Showing Sample Demo Portfolio (NOT Your Real Holdings)'}
+              </div>
+              <p className="text-xs text-amber-100/80">
+                {kiteStatus?.configured
+                  ? 'Zerodha automatically expires Kite Connect access tokens every morning at 6:00 AM IST. Re-authenticate via Zerodha OAuth to pull your real Kite equities & Coin mutual funds.'
+                  : 'Connect your Zerodha Kite account or upload a Zerodha Console CSV to analyze your actual holdings.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {kiteStatus?.login_url && (
+              <a
+                href={kiteStatus.login_url}
+                target="_blank"
+                rel="noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-colors"
+              >
+                Re-Login to Zerodha Kite
+              </a>
+            )}
+            <button
+              onClick={onOpenKiteModal}
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 text-amber-200 text-xs font-semibold cursor-pointer"
+            >
+              Open Kite Setup
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
